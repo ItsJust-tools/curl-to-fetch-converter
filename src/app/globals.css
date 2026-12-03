@@ -819,3 +819,9 @@ body {
 }
 
 /* --- Curl to Fetch Converter tool styles --- */
+
+/* Light-mode status text needs >=4.5:1 on the white status bar */
+:root:not([data-theme='dark']) .status-saved {
+  color: #047857;
+}
+

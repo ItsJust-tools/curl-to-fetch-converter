@@ -9,6 +9,22 @@ HTMLAnchorElement.prototype.click = function click(this: HTMLAnchorElement) {
   return originalClick.call(this);
 };
 
+// jsdom 31's URL.createObjectURL only accepts jsdom-internal Blobs and throws
+// on Node's global Blob (used by html-to-image mocks); replace it with a mock.
+// Some tests also reassign URL.createObjectURL/revokeObjectURL directly, so
+// keep both properties writable.
+let objectUrlCounter = 0;
+Object.defineProperty(URL, 'createObjectURL', {
+  value: () => `blob:jsdom-mock-${++objectUrlCounter}`,
+  configurable: true,
+  writable: true,
+});
+Object.defineProperty(URL, 'revokeObjectURL', {
+  value: () => undefined,
+  configurable: true,
+  writable: true,
+});
+
 if (!Blob.prototype.text) {
   Object.defineProperty(Blob.prototype, 'text', {
     value: function text(this: Blob): Promise<string> {
